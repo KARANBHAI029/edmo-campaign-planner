@@ -51,8 +51,21 @@ async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){notice(e
 
 async function refresh(){plans=await api('/plans')}
 
-async function enter(){const session=await api('/session');role=session.role;authMode=session.authMode||'demo';accountEmail=session.email||(role?role+'@example.edu':null);if(role==='marketing'){channels=(await api('/config')).channels;await refresh();if(plans.length) await openPlan(plans[0].id);else render()}else render()}
-
+async function enter(){
+ try {
+  const session=await api('/session');
+  role=session.role;authMode=session.authMode||'demo';accountEmail=session.email||(role?role+'@example.edu':null);
+  if(role==='marketing'){
+   channels=(await api('/config')).channels;await refresh();
+   if(plans.length){
+    try {await openPlan(plans[0].id)}
+    catch(error){plan=null;step=0;view='planner';render();notice('The saved campaign could not be opened. Select another campaign or start a new one.')}
+   } else render();
+  } else render();
+ } catch(error) {
+  root.innerHTML='<main class="login"><div class="login-card"><div class="restricted-logo">'+logo()+'</div><p class="eyebrow">CAMPAIGN PLANNER</p><h1>Workspace could not load</h1><p class="muted">Check the connection to the application server, then try again.</p><button class="primary" data-action="retry">Try again</button></div></main>';
+ }
+}
 async function openPlan(id){plan=await api('/plans/'+id);step=plan.status==='planning'?1:plan.status==='drafting'?2:3;view='planner';briefDraft=null;editing.clear();render()}
 
 function newPlan(){plan=null;step=0;view='planner';briefDraft=null;editing.clear();render()}
@@ -266,7 +279,8 @@ document.addEventListener('click',e=>{
   return;
  }
  run(async()=>{
-  if(action==='logout'){await api('/logout',{});role=null;accountEmail=null;plan=null;plans=[];step=0;view='planner';trail=[];briefDraft=null;render()}
+  if(action==='retry')await enter();
+  else if(action==='logout'){await api('/logout',{});role=null;accountEmail=null;plan=null;plans=[];step=0;view='planner';trail=[];briefDraft=null;render()}
   else if(action==='new'){remember();newPlan()}
   else if(action==='open'){remember();await openPlan(id)}
   else if(action==='planner'){if(view!=='planner'){remember();view='planner';render()}}

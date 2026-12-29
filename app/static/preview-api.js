@@ -13,6 +13,17 @@ try {
  const saved=JSON.parse(localStorage.getItem(previewStore)||'null');
  if(saved && Array.isArray(saved.plans) && Number.isInteger(saved.next)) previewData=saved;
 } catch(e) { /* Some browsers block storage for local files. */ }
+// Older preview versions may have stored incomplete records. Keep a backup
+// before excluding records that cannot be displayed.
+const validPlans=previewData.plans.filter(p=>p && Number.isInteger(p.id) &&
+ p.brief && Array.isArray(p.options) && Array.isArray(p.assets) && Array.isArray(p.audit) &&
+ p.options.every(o=>o && previewChannels[o.channel]) &&
+ p.assets.every(a=>a && a.content && typeof a.kind==='string'));
+if(validPlans.length!==previewData.plans.length){
+ try{localStorage.setItem(previewStore+'-recovery-backup',JSON.stringify(previewData))}catch(e){}
+ previewData.plans=validPlans;
+}
+if(!['marketing','advisor'].includes(previewData.role))previewData.role=null;
 for(const p of previewData.plans){
  for(const o of p.options){
   const c=previewChannels[o.channel];
@@ -21,6 +32,7 @@ for(const p of previewData.plans){
   o.basis=o.cpr===c.cpr?(c.basis||'Illustrative planning assumption'):'Historical planning assumption';
   o.source=o.cpr===c.cpr?(c.source||null):null;
  }
+ for(const a of p.assets)if(!Array.isArray(a.issues))a.issues=previewIssues(a);
 }
 function previewSave(){
  try { localStorage.setItem(previewStore,JSON.stringify(previewData)); } catch(e) { /* Keep the demo in memory. */ }

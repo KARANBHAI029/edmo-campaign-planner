@@ -326,6 +326,17 @@ try {
  const saved=JSON.parse(localStorage.getItem(previewStore)||'null');
  if(saved && Array.isArray(saved.plans) && Number.isInteger(saved.next)) previewData=saved;
 } catch(e) { /* Some browsers block storage for local files. */ }
+// Older preview versions may have stored incomplete records. Keep a backup
+// before excluding records that cannot be displayed.
+const validPlans=previewData.plans.filter(p=>p && Number.isInteger(p.id) &&
+ p.brief && Array.isArray(p.options) && Array.isArray(p.assets) && Array.isArray(p.audit) &&
+ p.options.every(o=>o && previewChannels[o.channel]) &&
+ p.assets.every(a=>a && a.content && typeof a.kind==='string'));
+if(validPlans.length!==previewData.plans.length){
+ try{localStorage.setItem(previewStore+'-recovery-backup',JSON.stringify(previewData))}catch(e){}
+ previewData.plans=validPlans;
+}
+if(!['marketing','advisor'].includes(previewData.role))previewData.role=null;
 for(const p of previewData.plans){
  for(const o of p.options){
   const c=previewChannels[o.channel];
@@ -334,6 +345,7 @@ for(const p of previewData.plans){
   o.basis=o.cpr===c.cpr?(c.basis||'Illustrative planning assumption'):'Historical planning assumption';
   o.source=o.cpr===c.cpr?(c.source||null):null;
  }
+ for(const a of p.assets)if(!Array.isArray(a.issues))a.issues=previewIssues(a);
 }
 function previewSave(){
  try { localStorage.setItem(previewStore,JSON.stringify(previewData)); } catch(e) { /* Keep the demo in memory. */ }
@@ -447,8 +459,21 @@ async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){notice(e
 
 async function refresh(){plans=await api('/plans')}
 
-async function enter(){const session=await api('/session');role=session.role;authMode=session.authMode||'demo';accountEmail=session.email||(role?role+'@example.edu':null);if(role==='marketing'){channels=(await api('/config')).channels;await refresh();if(plans.length) await openPlan(plans[0].id);else render()}else render()}
-
+async function enter(){
+ try {
+  const session=await api('/session');
+  role=session.role;authMode=session.authMode||'demo';accountEmail=session.email||(role?role+'@example.edu':null);
+  if(role==='marketing'){
+   channels=(await api('/config')).channels;await refresh();
+   if(plans.length){
+    try {await openPlan(plans[0].id)}
+    catch(error){plan=null;step=0;view='planner';render();notice('The saved campaign could not be opened. Select another campaign or start a new one.')}
+   } else render();
+  } else render();
+ } catch(error) {
+  root.innerHTML='<main class="login"><div class="login-card"><div class="restricted-logo">'+logo()+'</div><p class="eyebrow">CAMPAIGN PLANNER</p><h1>Workspace could not load</h1><p class="muted">Check the connection to the application server, then try again.</p><button class="primary" data-action="retry">Try again</button></div></main>';
+ }
+}
 async function openPlan(id){plan=await api('/plans/'+id);step=plan.status==='planning'?1:plan.status==='drafting'?2:3;view='planner';briefDraft=null;editing.clear();render()}
 
 function newPlan(){plan=null;step=0;view='planner';briefDraft=null;editing.clear();render()}
@@ -659,7 +684,8 @@ document.addEventListener('click',e=>{
   return;
  }
  run(async()=>{
-  if(action==='logout'){await api('/logout',{});role=null;accountEmail=null;plan=null;plans=[];step=0;view='planner';trail=[];briefDraft=null;render()}
+  if(action==='retry')await enter();
+  else if(action==='logout'){await api('/logout',{});role=null;accountEmail=null;plan=null;plans=[];step=0;view='planner';trail=[];briefDraft=null;render()}
   else if(action==='new'){remember();newPlan()}
   else if(action==='open'){remember();await openPlan(id)}
   else if(action==='planner'){if(view!=='planner'){remember();view='planner';render()}}
