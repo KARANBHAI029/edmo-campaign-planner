@@ -19,6 +19,8 @@ async function click(action,id){
 }
 (async()=>{
  await vm.runInContext(`(async()=>{
+  await enter();
+  if(!root.innerHTML.includes('Workspace access') || !root.innerHTML.includes('Enter workspace'))throw Error('Initial sign-in screen is blank');
   await previewFetch('/api/login',{method:'POST',body:JSON.stringify({role:'marketing'})});
   await enter();
   if(!root.innerHTML.includes('Event brief'))throw Error('Brief did not render');
