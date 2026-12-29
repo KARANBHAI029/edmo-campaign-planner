@@ -1,4 +1,4 @@
-# Connected University Campaign Planner
+# EDMO 360 Campaign Planner
 
 A small EDMO 360 prototype for turning an event brief into reviewed campaign assets and a simulated launch. All institution and account data is fictional.
 

@@ -55,26 +55,31 @@ function newPlan(){plan=null;step=0;view='planner';editing.clear();render()}
 
 function dateDefault(){let d=new Date();d.setDate(d.getDate()+30);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 
-function login(){root.innerHTML='<main class="login"><div class="login-card"><div class="brandmark">E</div><p class="eyebrow">EDMO 360 Â· WORKSPACE</p><h1>Campaign Planner</h1><p class="muted">Sign in to the fictional Connected University workspace.</p><form id="login"><label>Demo role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><label>Demo password<input name="password" type="password" value="connected-demo" required></label><button class="primary">Enter workspace '+icon('arrow')+'</button></form><small>Marketing: connected-demo · Advisor: advisor-demo (unless configured by the host).</small></div></main>'}
-
+function logo(){
+ return '<span class="brandmark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M7 11.5 18 5l11 6.5L18 18 7 11.5Z" fill="currentColor"/><path d="m7 17.5 11 6.5 11-6.5v4L18 28.5 7 21.5v-4Z" fill="currentColor" opacity=".85"/><path d="m7 24 11 6.5 11-6.5v3L18 33 7 27v-3Z" fill="currentColor" opacity=".65"/></svg></span>';
+}
+function loginFrame(fields, preview=false){
+ return '<main class="auth-layout"><section class="auth-brand"><div class="auth-brand-lockup">'+logo()+'<div><strong>EDMO 360</strong><small>Admissions platform</small></div></div><div class="auth-story"><p class="eyebrow">CAMPAIGN OPERATIONS</p><h2>Campaign planning,<br>with review built in.</h2><p>Plan outreach, review creative assets, and coordinate campaign launches from one workspace.</p><div class="auth-flow"><span>'+icon('file')+' Brief</span><i>→</i><span>'+icon('spark')+' Plan</span><i>→</i><span>'+icon('check')+' Launch</span></div></div><div class="auth-foot">EDMO 360 <span>·</span> Campaign Planner</div></section><section class="auth-entry"><div class="auth-card"><div class="auth-mobile-brand">'+logo()+' <strong>EDMO 360</strong></div><p class="eyebrow">CONNECTED UNIVERSITY</p><h1>Workspace access</h1><p class="muted">'+(preview?'Choose a role to explore the campaign workspace.':'Sign in to access your campaign workspace.')+'</p>'+fields+'</div></section></main>';
+}
+function login(){
+ loginFrame('<form id="login"><label>Workspace role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><label>Password<input name="password" type="password" value="connected-demo" required></label><button class="primary">Sign in '+icon('arrow')+'</button></form><p class="auth-help">Demo access · Marketing: connected-demo<br>Advisor: advisor-demo</p>');
+}
 function shell(content){
-
-
- return '<div class="layout"><aside><div class="brand"><div class="brandmark">E</div><div><strong>EDMO <span>360</span></strong><small>Admissions platform</small></div></div><div class="side-label">WORKSPACE</div><button class="nav '+(view==='planner'?'active':'')+'" data-action="planner">'+icon('grid')+' Campaign planner</button><button class="nav '+(view==='audit'?'active':'')+'" data-action="audit">'+icon('clock')+' Audit history</button><div class="side-label recent">SAVED PLANS</div><button class="new" data-action="new">+ New campaign</button><div class="saved">'+plans.slice(0,8).map(p=>'<button data-action="open" data-id="'+p.id+'" class="saved-item '+(plan?.id===p.id?'current':'')+'">'+icon('file')+'<span>'+esc(p.title)+'</span></button>').join('')+'</div><div class="side-bottom"><div class="avatar">CU</div><div><strong>Connected University</strong><small>Fictional institution</small></div></div></aside><section class="main"><header><div class="crumb">Workspace <span>/</span> '+(view==='audit'?'Audit history':'Campaign planner')+'</div><button class="account" data-action="logout"><span class="avatar mini">M</span> Marketing <span class="logout">Â· Sign out</span></button></header><main class="workspace">'+content+'</main></section></div>';
-
+ const section=view==='audit'?'Audit history':'Campaign Planner';
+ return '<div class="layout"><aside class="sidebar"><div class="brand">'+logo()+'<div><strong>EDMO <span>360</span></strong><small>Admissions platform</small></div></div><div class="side-label">WORKSPACE</div><button class="nav '+(view==='planner'?'active':'')+'" data-action="planner">'+icon('grid')+' Campaign Planner</button><button class="nav '+(view==='audit'?'active':'')+'" data-action="audit">'+icon('clock')+' Audit history</button><div class="side-label recent">CAMPAIGNS</div><button class="new" data-action="new">+ New campaign</button><div class="saved">'+plans.slice(0,8).map(p=>'<button data-action="open" data-id="'+p.id+'" class="saved-item '+(plan?.id===p.id?'current':'')+'">'+icon('file')+'<span>'+esc(p.title)+'</span></button>').join('')+'</div><div class="side-bottom"><div class="avatar">CU</div><div><strong>Connected University</strong><small>Institution workspace</small></div></div></aside><section class="main"><header><div class="crumb">Workspace <span>/</span> '+section+'</div><button class="account" data-action="logout" title="Sign out"><span class="avatar mini">M</span><span>Marketing</span><span class="logout">· Sign out</span></button></header><main class="workspace">'+content+'</main></section></div>';
 }
 
 function render(){
 
  if(!role){login();return}
 
- if(role==='advisor'){root.innerHTML='<main class="login"><div class="login-card"><div class="brandmark">E</div><p class="eyebrow">ADMISSIONS ADVISOR</p><h1>Access restricted</h1><p class="muted">Admissions advisors cannot open the planner. Switch to Marketing to test the campaign workflow.</p><button class="primary" data-action="logout">Sign in as Marketing '+icon('arrow')+'</button></div></main>';return}
+ if(role==='advisor'){root.innerHTML='<main class="login"><div class="login-card"><div class="restricted-logo">'+logo()+'</div><p class="eyebrow">ADMISSIONS ADVISOR</p><h1>Access restricted</h1><p class="muted">Admissions advisors cannot open the planner. Switch to Marketing to test the campaign workflow.</p><button class="primary" data-action="logout">Sign in as Marketing '+icon('arrow')+'</button></div></main>';return}
 
  let html='';
 
  if(view==='audit'){html='<div class="pagehead"><p class="eyebrow">GOVERNANCE</p><h1>Audit history</h1><p class="muted">Recorded activity for '+esc(plan?.brief.title||'the selected campaign')+'.</p></div>'+auditPanel();root.innerHTML=shell(html);return}
 
- html='<div class="pagehead"><div><p class="eyebrow">CONNECTED UNIVERSITY</p><h1>Campaign Planner</h1><p class="muted">Turn an event brief into reviewed, launch-ready campaigns.</p></div><span class="pill"><span class="dot"></span> '+(plan?esc(plan.status):'New campaign')+'</span></div>';
+ html='<div class="pagehead"><div><p class="eyebrow">MARKETING WORKSPACE</p><h1>Campaign Planner</h1><p class="muted">Turn an event brief into reviewed, launch-ready campaigns.</p></div><span class="pill"><span class="dot"></span> '+(plan?esc(({planning:'Draft plan',drafting:'In review',launched:'Launched'})[plan.status]||plan.status):'New campaign')+'</span></div>';
 
  html+='<div class="steps">'+names.map((n,i)=>'<button class="step '+(i===step?'chosen':i<step?'done':'')+'" data-action="step" data-id="'+i+'" '+(i>(plan ? (plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3) : 0)?'disabled':'')+'><span class="stepnum">'+(i<step?icon('check'):String(i+1).padStart(2,'0'))+'</span><span>'+n+'</span></button>').join('')+'</div>';
 

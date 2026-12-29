@@ -12,7 +12,7 @@ start = js.index('function login()')
 end = js.index('function shell(', start)
 js = js[:start] + """
 function login(){
- root.innerHTML='<main class="login"><div class="login-card"><div class="brandmark">E</div><p class="eyebrow">EDMO 360 · OFFLINE PREVIEW</p><h1>Campaign Planner</h1><p class="muted">Explore the fictional Connected University workspace. No password is needed for this preview.</p><form id="login"><label>Demo role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><button class="primary">Enter workspace '+icon('arrow')+'</button></form><small>Preview mode · Changes are stored in this browser when storage is available.</small></div></main>';
+ loginFrame('<form id="login"><label>Workspace role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><button class="primary">Enter workspace '+icon('arrow')+'</button></form><p class="auth-help">Interactive preview · No password required</p>',true);
 }
 """ + js[end:]
 # Replace network calls in the preview only.
