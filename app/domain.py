@@ -115,15 +115,20 @@ def init(path):
           data TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, plan_id INTEGER REFERENCES plans(id),
           user TEXT NOT NULL, time TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, role TEXT NOT NULL, created TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, role TEXT NOT NULL, created TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', auth_mode TEXT NOT NULL DEFAULT 'demo');
         """)
+        session_columns = {row["name"] for row in db.execute("PRAGMA table_info(sessions)")}
+        if "email" not in session_columns:
+            db.execute("ALTER TABLE sessions ADD COLUMN email TEXT NOT NULL DEFAULT ''")
+        if "auth_mode" not in session_columns:
+            db.execute("ALTER TABLE sessions ADD COLUMN auth_mode TEXT NOT NULL DEFAULT 'demo'")
 
 def dump(x):
     return json.dumps(x, ensure_ascii=False)
 
 def log(db, plan_id, user, action, detail=""):
     db.execute("INSERT INTO audit(plan_id,user,time,action,detail) VALUES(?,?,?,?,?)",
-               (plan_id, user + "@example.edu", now(), action, detail))
+               (plan_id, user if "@" in user else user + "@example.edu", now(), action, detail))
 
 def get_plan(db, pid):
     p = db.execute("SELECT * FROM plans WHERE id=?", (pid,)).fetchone()

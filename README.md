@@ -95,6 +95,23 @@ Plan status moves from planning to drafting to launched. Briefs and options lock
 
 `TemplateGenerator.generate(brief, channels, revision)` is the default offline implementation. An optional adapter uses the same interface. To enable it, set `GENERATOR=llm` and `LLM_API_KEY` in the server environment. The adapter uses a chat-completions-compatible endpoint. Optional `LLM_URL` and `LLM_MODEL` override the endpoint and model. Keys must never be committed. Using the adapter sends the fictional brief to the configured provider. Generated copy remains subject to server validation and approval.
 
+## Accounts for a shared deployment
+
+The default local mode provides two demonstration identities. For a shared deployment, provision individual accounts with server-assigned roles. Marketing accounts share access to campaigns. Advisor accounts cannot access planner routes. Audit entries record the signed-in email.
+
+1. Generate a password hash for each account with `python -m app.accounts hash-password`. The command prompts privately for a password.
+2. Set `PLANNER_USERS_JSON` in the host's secret environment settings to a JSON array shaped like the example below. Replace each placeholder with the generated hash.
+3. Set `REQUIRE_NAMED_ACCOUNTS=1` and `COOKIE_SECURE=1` on the HTTPS host. The server refuses to start without configured accounts.
+
+```json
+[
+  {"email": "planner@example.edu", "role": "marketing", "password_hash": "<generated hash>"},
+  {"email": "advisor@example.edu", "role": "advisor", "password_hash": "<generated hash>"}
+]
+```
+
+The assignment uses fictional example.edu identities. Do not commit password hashes or environment secrets. Accounts are provisioned by the host, and public signup is deliberately unavailable. Sessions expire after 12 hours. A production rollout should use an identity provider, rate limiting, account lifecycle controls and monitoring.
+
 ## Deployment
 
 ### Render
@@ -116,9 +133,9 @@ For another host, run `python -m app.server`, set `PORT` and point `DATABASE_PAT
 ## Decisions and limitations
 
 - A dependency-free Python server and vanilla browser UI keep setup and review simple. SQLite provides durable single-instance storage.
-- The demo uses two fixed accounts with separate role passwords for evaluation. The public defaults are `connected-demo` for Marketing and `advisor-demo` for Admissions advisor. The older `DEMO_PASSWORD` variable remains a Marketing-only fallback. Real deployment needs individual identity, authorization backed by an identity provider, session expiry, rate limiting, stronger audit protection, and a production server.
+- The demo uses two fixed accounts with separate role passwords for evaluation. The public defaults are `connected-demo` for Marketing and `advisor-demo` for Admissions advisor. The older `DEMO_PASSWORD` variable remains a Marketing-only fallback. For production, use an identity provider, rate limiting, stronger audit protection and a production server.
 - Launch is simulated and never contacts advertising platforms. No real student data is collected.
-- Next steps include identity integration, richer claim review, channel-specific creative formats, calibrated estimates and a durable job queue for external integrations.
+- Next steps include identity-provider integration, richer claim review, channel-specific creative formats, calibrated estimates and a durable job queue for external integrations.
 
 ## AI assistance
 

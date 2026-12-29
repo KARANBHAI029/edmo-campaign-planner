@@ -2,6 +2,7 @@ const root = document.querySelector('#app');
 const names=['Event brief','Channel plan','Asset studio','Launch review'];
 
 let role=null, channels={}, plans=[], plan=null, step=0, view='planner', editing=new Set(), busy=false;
+let trail=[], briefDraft=null, authMode='demo', accountEmail=null;
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -16,6 +17,9 @@ const icons = {
  file:'<path d="M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h7"/>',
 
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+ back:'<path d="M20 12H5m6-6-6 6 6 6"/>',
+ chevron:'<path d="m9 18 6-6-6-6"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 
  check:'<path d="m5 12 4 4L19 6"/>',
 
@@ -47,11 +51,11 @@ async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){notice(e
 
 async function refresh(){plans=await api('/plans')}
 
-async function enter(){role=(await api('/session')).role;if(role==='marketing'){channels=(await api('/config')).channels;await refresh();if(plans.length) await openPlan(plans[0].id);else render()}else render()}
+async function enter(){const session=await api('/session');role=session.role;authMode=session.authMode||'demo';accountEmail=session.email||(role?role+'@example.edu':null);if(role==='marketing'){channels=(await api('/config')).channels;await refresh();if(plans.length) await openPlan(plans[0].id);else render()}else render()}
 
-async function openPlan(id){plan=await api('/plans/'+id);step=plan.status==='planning'?1:plan.status==='drafting'?2:3;view='planner';editing.clear();render()}
+async function openPlan(id){plan=await api('/plans/'+id);step=plan.status==='planning'?1:plan.status==='drafting'?2:3;view='planner';briefDraft=null;editing.clear();render()}
 
-function newPlan(){plan=null;step=0;view='planner';editing.clear();render()}
+function newPlan(){plan=null;step=0;view='planner';briefDraft=null;editing.clear();render()}
 
 function dateDefault(){let d=new Date();d.setDate(d.getDate()+30);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 
@@ -62,11 +66,49 @@ function loginFrame(fields, preview=false){
  return '<main class="auth-layout"><section class="auth-brand"><div class="auth-brand-lockup">'+logo()+'<div><strong>EDMO 360</strong><small>Admissions platform</small></div></div><div class="auth-story"><p class="eyebrow">CAMPAIGN OPERATIONS</p><h2>Campaign planning,<br>with review built in.</h2><p>Plan outreach, review creative assets, and coordinate campaign launches from one workspace.</p><div class="auth-flow"><span>'+icon('file')+' Brief</span><i>→</i><span>'+icon('spark')+' Plan</span><i>→</i><span>'+icon('check')+' Launch</span></div></div><div class="auth-foot">EDMO 360 <span>·</span> Campaign Planner</div></section><section class="auth-entry"><div class="auth-card"><div class="auth-mobile-brand">'+logo()+' <strong>EDMO 360</strong></div><p class="eyebrow">CONNECTED UNIVERSITY</p><h1>Workspace access</h1><p class="muted">'+(preview?'Choose a role to explore the campaign workspace.':'Sign in to access your campaign workspace.')+'</p>'+fields+'</div></section></main>';
 }
 function login(){
+ if(authMode==='accounts'){
+  loginFrame('<form id="login"><label>Work email<input name="email" type="email" autocomplete="username" required placeholder="name@example.edu"></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Sign in '+icon('arrow')+'</button></form><p class="auth-help">Access is assigned by your workspace administrator.</p>');
+  return;
+ }
  loginFrame('<form id="login"><label>Workspace role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><label>Password<input name="password" type="password" value="connected-demo" required></label><button class="primary">Sign in '+icon('arrow')+'</button></form><p class="auth-help">Demo access · Marketing: connected-demo<br>Advisor: advisor-demo</p>');
 }
+function availableStep(){
+ return !plan?0:plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3;
+}
+function remember(){
+ if(view==='planner' && step===1 && plan?.status==='planning' && document.querySelector('#options')){
+  plan.options=readOptions();
+ }
+ if(view==='planner' && step===0 && document.querySelector('#brief')){
+  briefDraft=Object.fromEntries(new FormData(document.querySelector('#brief')));
+ }
+ trail.push({step,view,planId:plan?.id??null,briefDraft});
+ if(trail.length>50)trail.shift();
+}
+function visitStep(id){
+ if(id===step && view==='planner')return;
+ remember();step=id;view='planner';editing.clear();render();
+}
+async function goBack(){
+ if(trail.length){
+  const previous=trail.pop();
+  if((plan?.id??null)!==previous.planId){
+   plan=previous.planId===null?null:await api('/plans/'+previous.planId);
+  }
+  step=previous.step;view=previous.view;briefDraft=previous.briefDraft;
+  editing.clear();render();return;
+ }
+ if(view==='audit'){view='planner';render();return}
+ if(step>0){step--;view='planner';editing.clear();render()}
+}
 function shell(content){
- const section=view==='audit'?'Audit history':'Campaign Planner';
- return '<div class="layout"><aside class="sidebar"><div class="brand">'+logo()+'<div><strong>EDMO <span>360</span></strong><small>Admissions platform</small></div></div><div class="side-label">WORKSPACE</div><button class="nav '+(view==='planner'?'active':'')+'" data-action="planner">'+icon('grid')+' Campaign Planner</button><button class="nav '+(view==='audit'?'active':'')+'" data-action="audit">'+icon('clock')+' Audit history</button><div class="side-label recent">CAMPAIGNS</div><button class="new" data-action="new">+ New campaign</button><div class="saved">'+plans.slice(0,8).map(p=>'<button data-action="open" data-id="'+p.id+'" class="saved-item '+(plan?.id===p.id?'current':'')+'">'+icon('file')+'<span>'+esc(p.title)+'</span></button>').join('')+'</div><div class="side-bottom"><div class="avatar">CU</div><div><strong>Connected University</strong><small>Institution workspace</small></div></div></aside><section class="main"><header><div class="crumb">Workspace <span>/</span> '+section+'</div><button class="account" data-action="logout" title="Sign out"><span class="avatar mini">M</span><span>Marketing</span><span class="logout">· Sign out</span></button></header><main class="workspace">'+content+'</main></section></div>';
+ const section=view==='audit'?'Activity log':names[step];
+ const canBack=trail.length>0 || step>0 || view==='audit';
+ return '<div class="layout"><aside class="sidebar"><div class="brand">'+logo()+'<div><strong>Campaign Planner</strong><small>EDMO 360 workspace</small></div></div><div class="side-label">WORKSPACE</div><button class="nav active" data-action="planner">'+icon('grid')+' Campaign workspace</button><div class="side-label recent">CAMPAIGNS</div><button class="new" data-action="new">+ New campaign</button><div class="saved">'+plans.slice(0,8).map(p=>'<button data-action="open" data-id="'+p.id+'" class="saved-item '+(plan?.id===p.id?'current':'')+'">'+icon('file')+'<span>'+esc(p.title)+'</span></button>').join('')+'</div><div class="side-bottom"><div class="avatar">CU</div><div><strong>Connected University</strong><small>Institution workspace</small></div></div></aside><section class="main"><header><div class="header-location"><button class="back-control" data-action="back" '+(!canBack?'disabled':'')+' aria-label="Go back">'+icon('back')+' <span>Back</span></button><div class="crumb"><span class="crumb-root">Campaign Planner</span><span class="crumb-divider">'+icon('chevron')+'</span><strong>'+esc(section)+'</strong></div></div><div class="account-wrap"><button class="account" data-action="account-toggle" aria-expanded="false" aria-controls="account-menu"><span class="avatar mini">M</span><span class="account-name">Marketing</span>'+icon('chevron')+'</button><div class="account-menu" id="account-menu" hidden><strong>Marketing account</strong><small>'+esc(accountEmail||'marketing@example.edu')+'</small><button data-action="logout">Sign out</button></div></div></header><main class="workspace">'+content+'</main></section></div>';
+}
+function lockedStep(){
+ const required=availableStep(), message=step===1?'Create an event brief to generate channel recommendations.':step===2?'Approve a channel plan to generate campaign assets.':'Approve every asset before confirming launch.';
+ return '<section class="panel locked-panel"><div class="symbol">'+icon('lock')+'</div><p class="eyebrow">STEP '+String(step+1).padStart(2,'0')+'</p><h2>'+esc(names[step])+' is not ready</h2><p class="muted">'+message+'</p><div class="footer"><button class="primary" data-action="step" data-id="'+required+'">Go to '+esc(names[required])+' '+icon('arrow')+'</button></div></section>';
 }
 
 function render(){
@@ -77,13 +119,12 @@ function render(){
 
  let html='';
 
- if(view==='audit'){html='<div class="pagehead"><p class="eyebrow">GOVERNANCE</p><h1>Audit history</h1><p class="muted">Recorded activity for '+esc(plan?.brief.title||'the selected campaign')+'.</p></div>'+auditPanel();root.innerHTML=shell(html);return}
+ if(view==='audit'){html='<div class="pagehead"><p class="eyebrow">GOVERNANCE</p><h1>Activity log</h1><p class="muted">Recorded activity for '+esc(plan?.brief.title||'the selected campaign')+'.</p></div>'+auditPanel();root.innerHTML=shell(html);return}
 
- html='<div class="pagehead"><div><p class="eyebrow">MARKETING WORKSPACE</p><h1>Campaign Planner</h1><p class="muted">Turn an event brief into reviewed, launch-ready campaigns.</p></div><span class="pill"><span class="dot"></span> '+(plan?esc(({planning:'Draft plan',drafting:'In review',launched:'Launched'})[plan.status]||plan.status):'New campaign')+'</span></div>';
+ html='<div class="pagehead"><div><p class="eyebrow">MARKETING WORKSPACE</p><h1>Campaign Planner</h1><p class="muted">Turn an event brief into reviewed, launch-ready campaigns.</p></div><div class="head-actions">'+(plan?'<button class="secondary" data-action="audit">'+icon('clock')+' Activity log</button>':'')+'<span class="pill"><span class="dot"></span> '+(plan?esc(({planning:'Draft plan',drafting:'In review',launched:'Launched'})[plan.status]||plan.status):'New campaign')+'</span></div></div>';
 
- html+='<div class="steps">'+names.map((n,i)=>'<button class="step '+(i===step?'chosen':i<step?'done':'')+'" data-action="step" data-id="'+i+'" '+(i>(plan ? (plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3) : 0)?'disabled':'')+'><span class="stepnum">'+(i<step?icon('check'):String(i+1).padStart(2,'0'))+'</span><span>'+n+'</span></button>').join('')+'</div>';
-
- html+=step===0?briefForm():step===1?optionsPanel():step===2?assetsPanel():launchPanel();
+ html+='<nav class="steps" aria-label="Campaign steps">'+names.map((n,i)=>'<button class="step '+(i===step?'chosen':i<availableStep()?'done':i>availableStep()?'locked':'')+'" data-action="step" data-id="'+i+'" '+(i===step?'aria-current="step"':'')+'><span class="stepnum">'+(i<availableStep()?icon('check'):String(i+1).padStart(2,'0'))+'</span><span>'+n+'</span></button>').join('')+'</nav>';
+ html+=step>availableStep()?lockedStep():step===0?briefForm():step===1?optionsPanel():step===2?assetsPanel():launchPanel();
 
  root.innerHTML=shell(html);
 
@@ -99,7 +140,7 @@ function briefForm(){
 
  }
 
- const b=plan?.brief||{type:'Webinar',program:'Online MBA',title:'Online MBA Information Session',date:dateDefault(),time:'17:00',audience:'Working professionals',goal:120,budget:4000};
+ const b=briefDraft||plan?.brief||{type:'Webinar',program:'Online MBA',title:'Online MBA Information Session',date:dateDefault(),time:'17:00',audience:'Working professionals',goal:120,budget:4000};
 
  const field=(label,key,type='text',extra='')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(b[key])+'" required '+extra+'></label>';
 
@@ -195,7 +236,7 @@ document.addEventListener('submit',e=>{
 
   if(f.id==='login'){await api('/login',d);await enter()}
 
-  else if(f.id==='brief'){let p=await api(plan?'/plans/'+plan.id+'/brief':'/plans',{brief:d});step=1;await update(p);notice('Recommendations generated.')}
+  else if(f.id==='brief'){let p=await api(plan?'/plans/'+plan.id+'/brief':'/plans',{brief:d});trail=trail.filter(t=>t.planId!==null);briefDraft=null;step=1;await update(p);notice('Recommendations generated.')}
 
   else if(f.matches('.asset-form')){let a=plan.assets.find(x=>x.id===Number(f.dataset.id));let c={...a.content,...d};if(a.kind==='form')c.emailConsent=f.elements.emailConsent.checked;let p=await api('/plans/'+plan.id+'/assets/'+a.id+'/edit',{content:c});editing.delete(a.id);await update(p);notice('Asset saved. Approval reset.')}
 
@@ -205,29 +246,33 @@ document.addEventListener('submit',e=>{
 
 });
 
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  const menu=document.querySelector('#account-menu');
+  if(menu && !menu.hidden){menu.hidden=true;const button=document.querySelector('[data-action="account-toggle"]');button?.setAttribute('aria-expanded','false');button?.focus()}
+ }
+});
 document.addEventListener('click',e=>{
 
- const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=Number(b.dataset.id);
-
+ const b=e.target.closest('[data-action]');
+ const menu=document.querySelector('#account-menu');
+ if(!b || b.dataset.action!=='account-toggle'){
+  if(menu){menu.hidden=true;document.querySelector('[data-action="account-toggle"]')?.setAttribute('aria-expanded','false')}
+ }
+ if(!b)return;
+ const action=b.dataset.action,id=Number(b.dataset.id);
+ if(action==='account-toggle'){
+  if(menu){menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden))}
+  return;
+ }
  run(async()=>{
-
-  if(action==='logout'){await api('/logout',{});role=null;plan=null;plans=[];step=0;view='planner';render()}
-
-  else if(action==='new')newPlan();
-
-  else if(action==='open')await openPlan(id);
-
-  else if(action==='planner'){view='planner';render()}
-
-  else if(action==='audit'){view='audit';render()}
-
-  else if(action==='step'){
-
-    const max=plan?(plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3):0;
-
-    if(id<=max){step=id;view='planner';editing.clear();render()}
-
-  }
+  if(action==='logout'){await api('/logout',{});role=null;accountEmail=null;plan=null;plans=[];step=0;view='planner';trail=[];briefDraft=null;render()}
+  else if(action==='new'){remember();newPlan()}
+  else if(action==='open'){remember();await openPlan(id)}
+  else if(action==='planner'){if(view!=='planner'){remember();view='planner';render()}}
+  else if(action==='audit'){if(plan){remember();view='audit';render()}}
+  else if(action==='back')await goBack();
+  else if(action==='step')visitStep(id);
 
   else if(action==='approve-plan'){let p=await api('/plans/'+plan.id+'/options',{options:readOptions()});p=await api('/plans/'+p.id+'/approve',{});step=2;await update(p);notice('Plan approved. Review your assets.')}
 
@@ -235,7 +280,7 @@ document.addEventListener('click',e=>{
 
   else if(action==='regen'||action==='asset-approve'){let p=await api('/plans/'+plan.id+'/assets/'+id+'/'+(action==='regen'?'regenerate':'approve'),{});await update(p);notice(action==='regen'?'Asset regenerated.':'Asset approved.')}
 
-  else if(action==='review'){step=3;render()}
+  else if(action==='review')visitStep(3)
 
  });
 

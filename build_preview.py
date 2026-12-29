@@ -9,7 +9,7 @@ shim = (static / "preview-api.js").read_text(encoding="utf-8")
 js = (static / "app.js").read_text(encoding="utf-8")
 # The portable preview has no authentication server. Offer role selection directly.
 start = js.index('function login()')
-end = js.index('function shell(', start)
+end = js.index('function availableStep(', start)
 js = js[:start] + """
 function login(){
  loginFrame('<form id="login"><label>Workspace role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><button class="primary">Enter workspace '+icon('arrow')+'</button></form><p class="auth-help">Interactive preview · No password required</p>',true);

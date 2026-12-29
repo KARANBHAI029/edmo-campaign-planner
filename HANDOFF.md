@@ -8,7 +8,7 @@ Deliver the EDMO 360 Campaign Planner assignment by tomorrow. The assignment req
 - Brief, six channel recommendations, budget editing, plan approval, editable and regenerable assets, validation, approvals, simulated launch and audit history.
 - Server-side Marketing role enforcement and advisor denial.
 - Offline template generator and optional environment-configured LLM adapter.
-- 20 passing unit and HTTP integration tests using `python -m unittest discover -s tests -v`.
+- 22 passing unit and HTTP integration tests using `python -m unittest discover -s tests -v`.
 - Dockerfile, Render Blueprint, README with setup, architecture, data model, decisions and AI disclosure.
 
 ## Remaining
@@ -36,3 +36,6 @@ Open preview.html for a self-contained UI demo. Double-click start-preview.cmd f
 
 ## Latest review
 The server exposes a JSON API documented in README.md. Separate demo passwords are supported for Marketing and Advisor. The offline preview has no authentication server. External ad platforms are simulated. GitHub publication and a live deployment remain outstanding.
+
+## Navigation and accounts
+Step buttons, Back, an account menu and campaign activity logs are available. Named accounts can be provisioned through PLANNER_USERS_JSON with server-assigned roles. See README for deployment setup. Default preview remains a local demo.

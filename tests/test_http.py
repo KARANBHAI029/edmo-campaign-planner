@@ -10,6 +10,7 @@ from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 from app import server
 from app.domain import init
+from app.accounts import hash_password
 from test_workflow import BRIEF
 
 class QuietHandler(server.Handler):
@@ -38,7 +39,7 @@ class HttpTests(unittest.TestCase):
 
     def setUp(self):
         self.client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        self.env = patch.dict("os.environ", {"DEMO_PASSWORD": "connected-demo", "DEMO_MARKETING_PASSWORD": "connected-demo", "DEMO_ADVISOR_PASSWORD": "advisor-demo", "GENERATOR": "template"})
+        self.env = patch.dict("os.environ", {"DEMO_PASSWORD": "connected-demo", "DEMO_MARKETING_PASSWORD": "connected-demo", "DEMO_ADVISOR_PASSWORD": "advisor-demo", "PLANNER_USERS_JSON": "", "REQUIRE_NAMED_ACCOUNTS": "0", "GENERATOR": "template"})
         self.env.start()
 
     def tearDown(self):
@@ -81,6 +82,34 @@ class HttpTests(unittest.TestCase):
     def test_advisor_password_cannot_access_marketing(self):
         with self.assertRaises(urllib.error.HTTPError) as err:
             self.request("/api/login", {"role": "marketing", "password": "advisor-demo"})
+        self.assertEqual(err.exception.code, 403)
+
+    def test_named_accounts_assign_roles_and_audit_identity(self):
+        import os
+        accounts = [
+            {"email": "planner@example.edu", "role": "marketing", "password_hash": hash_password("planner-test")},
+            {"email": "advisor@example.edu", "role": "advisor", "password_hash": hash_password("advisor-test")},
+        ]
+        os.environ["PLANNER_USERS_JSON"] = json.dumps(accounts)
+        self.assertEqual(self.request("/api/session")["authMode"], "accounts")
+        result = self.request("/api/login", {"email": "advisor@example.edu", "password": "advisor-test", "role": "marketing"})
+        self.assertEqual(result["role"], "advisor")
+        with self.assertRaises(urllib.error.HTTPError) as err:
+            self.request("/api/plans")
+        self.assertEqual(err.exception.code, 403)
+        self.request("/api/login", {"email": "planner@example.edu", "password": "planner-test"})
+        plan = self.request("/api/plans", {"brief": BRIEF})
+        self.assertEqual(plan["audit"][0]["user"], "planner@example.edu")
+
+    def test_demo_session_cannot_enter_named_mode(self):
+        import os
+        self.login("marketing")
+        os.environ["PLANNER_USERS_JSON"] = json.dumps([
+            {"email": "marketing@example.edu", "role": "marketing", "password_hash": hash_password("different-password")}
+        ])
+        self.assertIsNone(self.request("/api/session")["role"])
+        with self.assertRaises(urllib.error.HTTPError) as err:
+            self.request("/api/plans")
         self.assertEqual(err.exception.code, 403)
 
     def test_wrong_password_rejected(self):

@@ -9,25 +9,25 @@ def require_marketing(role):
     if role != "marketing":
         raise PermissionError("Only Marketing can access the campaign planner.")
 
-def create(db, role, brief):
+def create(db, role, brief, actor=None):
     require_marketing(role)
     brief = validate_brief(brief)
     cur = db.execute("INSERT INTO plans(brief,options,status,created) VALUES(?,?,?,?)",
                      (dump(brief), dump(recommendations(brief)), "planning", now()))
-    log(db, cur.lastrowid, role, "brief.created")
+    log(db, cur.lastrowid, actor or role, "brief.created")
     return get_plan(db, cur.lastrowid)
 
-def update_brief(db, role, pid, brief):
+def update_brief(db, role, pid, brief, actor=None):
     require_marketing(role)
     p = get_plan(db, pid)
     if p["status"] != "planning":
         raise ValueError("Approved briefs cannot be changed.")
     brief = validate_brief(brief)
     db.execute("UPDATE plans SET brief=?, options=? WHERE id=?", (dump(brief), dump(recommendations(brief)), pid))
-    log(db, pid, role, "brief.edited")
+    log(db, pid, actor or role, "brief.edited")
     return get_plan(db, pid)
 
-def save_options(db, role, pid, options):
+def save_options(db, role, pid, options, actor=None):
     require_marketing(role)
     p = get_plan(db, pid)
     if p["status"] != "planning":
@@ -51,10 +51,10 @@ def save_options(db, role, pid, options):
     if sum(o["budget"] for o in clean if o["selected"]) > p["brief"]["budget"] + .001:
         raise ValueError("Selected budgets exceed the brief's paid budget.")
     db.execute("UPDATE plans SET options=? WHERE id=?", (dump(clean), pid))
-    log(db, pid, role, "options.edited")
+    log(db, pid, actor or role, "options.edited")
     return get_plan(db, pid)
 
-def approve_plan(db, role, pid):
+def approve_plan(db, role, pid, actor=None):
     require_marketing(role)
     p = get_plan(db, pid)
     if p["status"] != "planning":
@@ -68,7 +68,7 @@ def approve_plan(db, role, pid):
     for a in assets:
         db.execute("INSERT INTO assets(plan_id,data) VALUES(?,?)", (pid, dump(a)))
     db.execute("UPDATE plans SET status='drafting' WHERE id=?", (pid,))
-    log(db, pid, role, "plan.approved", ", ".join(chosen))
+    log(db, pid, actor or role, "plan.approved", ", ".join(chosen))
     return get_plan(db, pid)
 
 def asset_for(db, pid, aid):
@@ -80,7 +80,7 @@ def asset_for(db, pid, aid):
         raise LookupError("Asset not found.")
     return p, a
 
-def edit_asset(db, role, pid, aid, content=None, regenerate=False):
+def edit_asset(db, role, pid, aid, content=None, regenerate=False, actor=None):
     require_marketing(role)
     p, a = asset_for(db, pid, aid)
     if regenerate:
@@ -92,10 +92,10 @@ def edit_asset(db, role, pid, aid, content=None, regenerate=False):
     data = {k: a[k] for k in ("kind", "channel", "label")}
     data["content"] = content
     db.execute("UPDATE assets SET data=?, approved=0, revision=revision+1 WHERE id=?", (dump(data), aid))
-    log(db, pid, role, "asset.regenerated" if regenerate else "asset.edited", a["label"])
+    log(db, pid, actor or role, "asset.regenerated" if regenerate else "asset.edited", a["label"])
     return get_plan(db, pid)
 
-def approve_asset(db, role, pid, aid):
+def approve_asset(db, role, pid, aid, actor=None):
     require_marketing(role)
     _, a = asset_for(db, pid, aid)
     issues = check_asset(a)
@@ -104,10 +104,10 @@ def approve_asset(db, role, pid, aid):
     if a["approved"]:
         raise ValueError("Asset is already approved.")
     db.execute("UPDATE assets SET approved=1 WHERE id=?", (aid,))
-    log(db, pid, role, "asset.approved", a["label"])
+    log(db, pid, actor or role, "asset.approved", a["label"])
     return get_plan(db, pid)
 
-def launch(db, role, pid, confirm):
+def launch(db, role, pid, confirm, actor=None):
     require_marketing(role)
     p = get_plan(db, pid)
     if confirm is not True:
@@ -117,5 +117,5 @@ def launch(db, role, pid, confirm):
     if any(not a["approved"] or check_asset(a) for a in p["assets"]):
         raise ValueError("Every asset must pass checks and be approved.")
     db.execute("UPDATE plans SET status='launched' WHERE id=?", (pid,))
-    log(db, pid, role, "campaign.launched", ", ".join(a["label"] for a in p["assets"]))
+    log(db, pid, actor or role, "campaign.launched", ", ".join(a["label"] for a in p["assets"]))
     return get_plan(db, pid)
