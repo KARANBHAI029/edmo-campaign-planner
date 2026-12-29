@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Planner · EDMO 360</title>
+<style>:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b3d;background:#f4f7f8;font-size:15px;line-height:1.5;--ink:#172b3d;--muted:#586d7c;--teal:#087c79;--line:#dce5e8;--nav:#102c3b}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #62bcb5;outline-offset:2px}.ico{width:19px;height:19px;flex-shrink:0;vertical-align:middle}.layout{display:flex;min-height:100vh}.layout>aside{width:252px;background:var(--nav);color:#dce9ee;display:flex;flex-direction:column;padding:26px 16px;position:sticky;top:0;height:100vh;flex-shrink:0}.brand,.side-bottom,.panelhead,.assethead,.auditrow,.account,.primary,.secondary,.nav,.saved-item,.pick,.summary,.footer,.optionvalues{display:flex;align-items:center;gap:12px}.brand{padding:0 8px 30px}.brandmark{width:42px;height:42px;border-radius:12px;background:#38b5a7;color:#092f38;display:grid;place-items:center;font-size:26px;font-weight:850;box-shadow:inset 0 0 0 1px #ffffff35}.brand strong,.side-bottom strong{display:block;color:white}.brand strong{font-size:21px;letter-spacing:-.8px}.brand strong span{color:#61d7c6}.brand small,.side-bottom small{display:block;color:#a5bdc8;font-size:12px}.side-label,.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:750}.side-label{color:#92acb9;padding:10px 11px}.recent{margin-top:24px}.nav,.new,.saved-item{border:0;color:#c4d8e1;background:transparent;text-align:left;border-radius:9px;padding:11px;width:100%}.nav.active{background:#234c59;color:#a3f0df;font-weight:650}.nav:hover,.saved-item:hover,.new:hover{background:#234c59}.new{border:1px solid #42606e;color:white;margin:4px 0 10px}.saved{overflow:auto}.saved-item{font-size:13px;gap:9px}.saved-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-item.current{background:#234c59}.side-bottom{margin-top:auto;border-top:1px solid #375361;padding:20px 6px 0}.avatar{width:36px;height:36px;border-radius:10px;background:#d1efe8;color:#135b57;display:grid;place-items:center;font-weight:750;flex-shrink:0;font-size:13px}.mini{width:29px;height:29px;border-radius:50%}.main{min-width:0;flex:1}.main header{height:66px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px}.crumb,.muted{color:var(--muted)}.crumb{font-size:14px}.crumb span{padding:0 9px;color:#8da0aa}.account{border:0;background:transparent;color:var(--ink);font-weight:600;gap:8px}.logout{font-weight:400;color:var(--muted)}.workspace{max-width:1330px;margin:auto;padding:34px 38px 60px}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}.eyebrow{color:var(--teal);margin:0 0 5px}.pagehead h1,.login h1{font-size:clamp(29px,3.2vw,43px);letter-spacing:-1.9px;line-height:1.13;margin:0 0 7px;font-weight:760}.muted{margin:0}.pill,.tag{border-radius:30px;padding:6px 12px;font-size:12px;font-weight:650;white-space:nowrap}.pill{background:#e0f1ed;color:#12625a;border:1px solid #c6e5dc}.dot{display:inline-block;width:7px;height:7px;background:#168b78;border-radius:50%;margin-right:4px}.steps{display:flex;border:1px solid var(--line);background:white;border-radius:14px;padding:7px;margin-bottom:24px;box-shadow:0 2px 6px #193b4810}.step{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;border:0;background:transparent;border-radius:9px;padding:11px 6px;color:#617583;font-weight:600;font-size:14px}.step:disabled{opacity:1;cursor:default}.step.chosen{background:#e2f3ef;color:#08665e}.step.done{color:#17766d}.stepnum{width:26px;height:26px;border:1px solid #cedce0;border-radius:50%;display:grid;place-items:center;font-size:11px}.chosen .stepnum{background:var(--teal);color:white;border-color:var(--teal)}.done .stepnum{background:#e1f1ed;border:0}.stepnum .ico{width:15px;height:15px}.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}.panel,.login-card{background:white;border:1px solid var(--line);border-radius:17px;padding:26px;box-shadow:0 4px 14px #1e42500a}.panelhead{margin-bottom:9px}.symbol,.insight-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#e0f2ee;color:#08766b;flex-shrink:0}.panelhead .eyebrow{font-size:10px;margin:0}.panel h2{font-size:24px;letter-spacing:-.8px;margin:0;line-height:1.2}.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:23px}.full{grid-column:1/-1}label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650;color:#334b5b}input,select,textarea{width:100%;border:1px solid #cddadf;border-radius:8px;background:#fff;color:var(--ink);padding:10px 12px;min-width:0;font-size:15px;font-weight:450}input,select{height:43px}textarea{resize:vertical}.footer{border-top:1px solid var(--line);margin-top:24px;padding-top:20px;justify-content:space-between;flex-wrap:wrap}.footer .muted{font-size:13px}.primary,.secondary{justify-content:center;border-radius:9px;font-weight:650;padding:11px 16px}.primary{border:1px solid #08756d;background:#08776f;color:white}.primary:hover:not(:disabled){background:#065e58}.secondary{border:1px solid #cddadf;background:white;color:#2b4958;padding:8px 12px;font-size:13px}.secondary:hover:not(:disabled){background:#eef6f5}.insight{border:1px solid #cce4df;background:#e7f4f0;border-radius:17px;padding:23px;color:#31564f}.insight-icon{background:#c5e8df;width:43px;height:43px;margin-bottom:17px}.insight h3{font-size:21px;letter-spacing:-.6px;margin:4px 0 8px;color:#184a43}.insight p:not(.eyebrow){font-size:14px;margin:0 0 17px}.guide{display:flex;gap:10px;align-items:center;border-top:1px solid #cce3dc;padding:11px 0;font-size:13px;font-weight:600}.guide span{font-size:11px;color:#08776f;font-weight:750}.option,.asset{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:13px}.pick{flex-direction:row;gap:9px;font-size:15px}.pick input{width:18px;height:18px;accent-color:var(--teal)}.option p,.asset p{margin:7px 0;color:var(--muted)}.optionmeta,.optionvalues,.actions{display:flex;gap:12px;flex-wrap:wrap}.optionmeta{font-size:12px;color:#526c79}.optionmeta span{background:#edf3f5;padding:4px 9px;border-radius:20px}.optionvalues{align-items:end;margin-top:12px}.optionvalues label{width:140px}.optionvalues small,.optionvalues strong{display:block}.optionvalues small{color:var(--muted)}.summary{justify-content:space-between;background:#e7f4f0;color:#175e54;border-radius:10px;padding:13px 16px;margin:16px 0;font-size:14px}.assethead{justify-content:space-between}.tag{background:#edf1f4;color:#506675}.tag.ok{background:#daf1e7;color:#16674e}.asset h3{margin:11px 0 0;font-size:17px}.actions{margin-top:12px}.asset-form{display:grid;gap:10px;margin-top:12px}.asset-form button{justify-self:start}.issues{color:#963d22;background:#fff0e5;padding:9px;border-radius:7px;font-size:13px}.auditrow{padding:13px 0;border-bottom:1px solid var(--line)}.auditrow p{margin:0;color:var(--muted)}.auditrow time{margin-left:auto;font-size:12px;color:var(--muted)}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#e0f3ed,#f5f8fa 55%,#d8ebef)}.login-card{width:min(440px,100%);padding:32px}.login-card .brandmark{margin-bottom:20px}.login form{display:grid;gap:15px;margin:20px 0}.login small{color:var(--muted)}#notice{position:fixed;bottom:20px;right:20px;max-width:min(440px,90vw);background:#173b48;color:white;border-radius:10px;padding:12px 17px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}#notice.visible{opacity:1}
+@media(max-width:1050px){.content-grid{grid-template-columns:1fr}.insight{display:none}.workspace{padding:28px 25px}.layout>aside{width:210px}}
+@media(max-width:720px){.layout{display:block}.layout>aside{position:static;width:100%;height:auto;padding:12px;display:flex;flex-direction:row;align-items:center;gap:7px;flex-wrap:wrap}.brand{padding:0;margin-right:auto}.brand small,.side-label,.saved,.side-bottom{display:none}.brandmark{width:34px;height:34px;font-size:21px}.nav,.new{width:auto;margin:0;padding:7px;font-size:12px}.main header{height:48px;padding:0 14px}.workspace{padding:20px 12px}.panel{padding:16px}.step{flex-direction:column;font-size:10px;gap:3px;padding:7px 2px}.pagehead{align-items:start}.logout{display:none}.fields{gap:11px}.auditrow{flex-wrap:wrap}}
+.preview{background:#f5f8f9;border:1px solid #e1e9ec;border-radius:9px;padding:13px;margin-top:12px}.preview small{font-size:10px;letter-spacing:1.2px;color:#54717e;font-weight:750}
+.basis{font-size:12px;color:#526c79}.basis a{color:#08776f;text-decoration:underline}
+
+.preview label{margin-top:9px}.preview-cta{display:inline-block;background:#08776f;color:white;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:650}.preview input:disabled{opacity:.8}
+</style>
+</head>
+<body><div id="app"></div><div id="notice" role="status" aria-live="polite"></div><script>/* Offline UI preview only. The real application uses the Python API. */
+const previewChannels={
+ google:{name:'Google Search',cpr:90.02,basis:'2025 US education search lead benchmark',source:'https://www.wordstream.com/blog/2025-google-ads-benchmarks',reason:'Reach students actively searching for programs.'},
+ meta:{name:'Meta',cpr:28.22,basis:'2025 US education Facebook lead benchmark',source:'https://www.wordstream.com/blog/facebook-ads-benchmarks-2025',reason:'Build awareness with relevant student communities.'},
+ linkedin:{name:'LinkedIn',cpr:45,reason:'Reach working professionals exploring graduate study.'},
+ retargeting:{name:'Retargeting',cpr:20,reason:'Reconnect with visitors who already showed interest.'},
+ email:{name:'Email',cpr:12,reason:'Nurture opted-in prospects with a direct invitation.'},
+ organic:{name:'Organic social',cpr:16,reason:'Invite the university community through owned channels.'}
+};
+const previewStore='connected-planner-preview-v1';
+let previewData={role:null,plans:[],next:1};
+try {
+ const saved=JSON.parse(localStorage.getItem(previewStore)||'null');
+ if(saved && Array.isArray(saved.plans) && Number.isInteger(saved.next)) previewData=saved;
+} catch(e) { /* Some browsers block storage for local files. */ }
+for(const p of previewData.plans){
+ for(const o of p.options){
+  const c=previewChannels[o.channel];
+  if(!c)continue;
+  if(p.status==='planning')o.cpr=c.cpr;
+  o.basis=o.cpr===c.cpr?(c.basis||'Illustrative planning assumption'):'Historical planning assumption';
+  o.source=o.cpr===c.cpr?(c.source||null):null;
+ }
+}
+function previewSave(){
+ try { localStorage.setItem(previewStore,JSON.stringify(previewData)); } catch(e) { /* Keep the demo in memory. */ }
+}
+function previewLog(p,action,detail=''){p.audit.unshift({user:'marketing@example.edu',time:new Date().toISOString(),action,detail})}
+function previewIssues(a){
+ let c=a.content, out=[];
+ if(a.kind==='ad' && a.channel==='google'){
+  if((c.headline||'').length>30)out.push('Google headline must be 30 characters or fewer.');
+  if((c.description||'').length>90)out.push('Google description must be 90 characters or fewer.');
+ }
+ if(a.kind==='form' && (!c.emailConsent || !c.consentText?.trim()))out.push('Registration requires email consent.');
+ if(/guarantee(d|s)?\s+(\w+\s+){0,2}(admission|acceptance|job|employment|salary|outcomes?|success)|you will be admitted|100\s*%\s*(admission|employment|placement)/i.test(JSON.stringify(c)))out.push('Copy must not promise admission or outcomes.');
+ return out;
+}
+function previewAssets(p,revision=0){
+ let b=p.brief, result=p.options.filter(o=>o.selected).map(o=>({kind:'ad',channel:o.channel,label:previewChannels[o.channel].name+' ad',
+ content:o.channel==='google'?{headline:('Explore '+b.program).slice(0,30),description:(revision%2?'Save your seat for '+b.title+'.':'Join Connected University for '+b.title+'. Register to attend.').slice(0,90)}:
+ {headline:('Discover '+b.program).slice(0,100),description:revision%2?'Save your seat for '+b.title+'.':'Join Connected University for '+b.title+'. Explore '+b.program+'.'}}));
+ result.push({kind:'landing',channel:'',label:'Landing page',content:{headline:b.title,body:(revision%2?'Meet the community for ':'Explore ')+b.program+' at Connected University on '+b.date+' at '+b.time+'.'}});
+ result.push({kind:'form',channel:'',label:'Registration form',content:{fields:['Full name','Email'],emailConsent:true,consentText:revision%2?'I consent to event-related emails from Connected University.':'I agree to receive email about this event.'}});
+ return result;
+}
+async function previewFetch(url,opts={}){
+ let path=url.replace(/^\/api/,''), body=opts.body?JSON.parse(opts.body):{}, method=opts.method||'GET', value;
+ const reply=(status,data)=>({ok:status<400,status,json:async()=>JSON.parse(JSON.stringify(data))});
+ const fail=msg=>reply(400,{error:msg});
+ if(path==='/session')return reply(200,{role:previewData.role});
+ if(path==='/login'){
+  if(!['marketing','advisor'].includes(body.role))return fail('Choose a demo role.');
+  previewData.role=body.role;previewSave();return reply(200,{role:body.role});
+ }
+ if(path==='/logout'){previewData.role=null;previewSave();return reply(200,{ok:true})}
+ if(previewData.role!=='marketing')return reply(403,{error:'Marketing access required.'});
+ if(path==='/config')return reply(200,{channels:previewChannels});
+ function options(b){return Object.entries(previewChannels).map(([k,c])=>({channel:k,cpr:c.cpr,basis:c.basis||'Illustrative planning assumption',source:c.source||null,budget:Math.round(b.budget*({google:.4,meta:.35,linkedin:.25}[k]||0)*100)/100,selected:k==='google'||k===(/professional|working|executive/i.test(b.audience)?'linkedin':'meta'),audience:b.audience,reason:c.reason+' Promote '+b.program+'.'}))}
+ if(path==='/plans'&&method==='GET')return reply(200,previewData.plans.map(p=>({id:p.id,title:p.brief.title,status:p.status})).reverse());
+ if(path==='/plans'&&method==='POST'){
+  let b=body.brief;if(!b||!['type','program','title','date','time','audience'].every(k=>b[k])||Number(b.goal)<1||Number(b.budget)<0)return fail('Complete the brief.');
+  b.goal=Number(b.goal);b.budget=Number(b.budget);
+  value={id:previewData.next++,brief:b,options:options(b),status:'planning',assets:[],audit:[]};previewLog(value,'brief.created');previewData.plans.push(value);
+ }else{
+  let m=path.match(/^\/plans\/(\d+)(?:\/(.*))?$/);if(!m)return fail('Unknown preview action.');
+  value=previewData.plans.find(p=>p.id===Number(m[1]));if(!value)return fail('Plan not found.');
+  let action=m[2];if(!action)return reply(200,value);
+  if(action==='brief'&&value.status==='planning'){let b=body.brief;b.goal=Number(b.goal);b.budget=Number(b.budget);value.brief=b;value.options=options(b);previewLog(value,'brief.edited')}
+  else if(action==='options'&&value.status==='planning'){
+   if(!Array.isArray(body.options)||body.options.some(o=>!Number.isFinite(o.budget)||o.budget<0)||body.options.filter(o=>o.selected).reduce((s,o)=>s+o.budget,0)>value.brief.budget)return fail('Selected budgets exceed the paid budget.');
+   value.options=body.options;previewLog(value,'options.edited');
+  }else if(action==='approve'&&value.status==='planning'){
+   if(!value.options.some(o=>o.selected))return fail('Select at least one channel.');
+   value.assets=previewAssets(value).map((a,i)=>({...a,id:i+1,approved:false,revision:0}));value.status='drafting';previewLog(value,'plan.approved');
+  }else if(action==='launch'&&value.status==='drafting'){
+   if(!body.confirm||value.assets.some(a=>!a.approved||previewIssues(a).length))return fail('Confirm launch after approving all assets.');
+   value.status='launched';previewLog(value,'campaign.launched',value.assets.map(a=>a.label).join(', '));
+  }else if(action.startsWith('assets/')&&value.status==='drafting'){
+   let [,id,op]=action.split('/'),a=value.assets.find(a=>a.id===Number(id));if(!a)return fail('Asset not found.');
+   if(op==='approve'){if(previewIssues(a).length)return fail(previewIssues(a).join(' '));a.approved=true;previewLog(value,'asset.approved',a.label)}
+   else if(op==='edit'||op==='regenerate'){
+    a.revision++;a.content=op==='edit'?body.content:previewAssets(value,a.revision).find(x=>x.kind===a.kind&&x.channel===a.channel).content;
+    a.approved=false;previewLog(value,op==='edit'?'asset.edited':'asset.regenerated',a.label);
+   }else return fail('Unknown asset action.');
+  }else return fail('Action unavailable.');
+ }
+ value.assets.forEach(a=>a.issues=previewIssues(a));previewSave();return reply(200,value);
+}
+
+const root = document.querySelector('#app');
+const names=['Event brief','Channel plan','Asset studio','Launch review'];
+
+let role=null, channels={}, plans=[], plan=null, step=0, view='planner', editing=new Set(), busy=false;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+
+const icons = {
+
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+
+ file:'<path d="M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h7"/>',
+
+ arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+
+ check:'<path d="m5 12 4 4L19 6"/>',
+
+ spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/>',
+
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
+
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6"/>'
+
+};
+
+function icon(k){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[k]||icons.file)+'</svg>'}
+
+async function api(path,body){const r=await previewFetch("/api"+path,body===undefined?{}:{method:"POST",body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}
+let noticeTimer;
+
+function notice(s){const el=document.querySelector('#notice'); el.textContent=s;el.className='visible';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.className='',4500)}
+
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){notice(e.message)}finally{busy=false}}
+
+async function refresh(){plans=await api('/plans')}
+
+async function enter(){role=(await api('/session')).role;if(role==='marketing'){channels=(await api('/config')).channels;await refresh();if(plans.length) await openPlan(plans[0].id);else render()}else render()}
+
+async function openPlan(id){plan=await api('/plans/'+id);step=plan.status==='planning'?1:plan.status==='drafting'?2:3;view='planner';editing.clear();render()}
+
+function newPlan(){plan=null;step=0;view='planner';editing.clear();render()}
+
+function dateDefault(){let d=new Date();d.setDate(d.getDate()+30);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+
+
+function login(){
+ root.innerHTML='<main class="login"><div class="login-card"><div class="brandmark">E</div><p class="eyebrow">EDMO 360 · OFFLINE PREVIEW</p><h1>Campaign Planner</h1><p class="muted">Explore the fictional Connected University workspace. No password is needed for this preview.</p><form id="login"><label>Demo role<select name="role"><option value="marketing">Marketing</option><option value="advisor">Admissions advisor</option></select></label><button class="primary">Enter workspace '+icon('arrow')+'</button></form><small>Preview mode · Changes are stored in this browser when storage is available.</small></div></main>';
+}
+function shell(content){
+
+
+ return '<div class="layout"><aside><div class="brand"><div class="brandmark">E</div><div><strong>EDMO <span>360</span></strong><small>Admissions platform</small></div></div><div class="side-label">WORKSPACE</div><button class="nav '+(view==='planner'?'active':'')+'" data-action="planner">'+icon('grid')+' Campaign planner</button><button class="nav '+(view==='audit'?'active':'')+'" data-action="audit">'+icon('clock')+' Audit history</button><div class="side-label recent">SAVED PLANS</div><button class="new" data-action="new">+ New campaign</button><div class="saved">'+plans.slice(0,8).map(p=>'<button data-action="open" data-id="'+p.id+'" class="saved-item '+(plan?.id===p.id?'current':'')+'">'+icon('file')+'<span>'+esc(p.title)+'</span></button>').join('')+'</div><div class="side-bottom"><div class="avatar">CU</div><div><strong>Connected University</strong><small>Fictional institution</small></div></div></aside><section class="main"><header><div class="crumb">Workspace <span>/</span> '+(view==='audit'?'Audit history':'Campaign planner')+'</div><button class="account" data-action="logout"><span class="avatar mini">M</span> Marketing <span class="logout">Â· Sign out</span></button></header><main class="workspace">'+content+'</main></section></div>';
+
+}
+
+function render(){
+
+ if(!role){login();return}
+
+ if(role==='advisor'){root.innerHTML='<main class="login"><div class="login-card"><div class="brandmark">E</div><p class="eyebrow">ADMISSIONS ADVISOR</p><h1>Access restricted</h1><p class="muted">Admissions advisors cannot open the planner. Switch to Marketing to test the campaign workflow.</p><button class="primary" data-action="logout">Sign in as Marketing '+icon('arrow')+'</button></div></main>';return}
+
+ let html='';
+
+ if(view==='audit'){html='<div class="pagehead"><p class="eyebrow">GOVERNANCE</p><h1>Audit history</h1><p class="muted">Recorded activity for '+esc(plan?.brief.title||'the selected campaign')+'.</p></div>'+auditPanel();root.innerHTML=shell(html);return}
+
+ html='<div class="pagehead"><div><p class="eyebrow">CONNECTED UNIVERSITY</p><h1>Campaign Planner</h1><p class="muted">Turn an event brief into reviewed, launch-ready campaigns.</p></div><span class="pill"><span class="dot"></span> '+(plan?esc(plan.status):'New campaign')+'</span></div>';
+
+ html+='<div class="steps">'+names.map((n,i)=>'<button class="step '+(i===step?'chosen':i<step?'done':'')+'" data-action="step" data-id="'+i+'" '+(i>(plan ? (plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3) : 0)?'disabled':'')+'><span class="stepnum">'+(i<step?icon('check'):String(i+1).padStart(2,'0'))+'</span><span>'+n+'</span></button>').join('')+'</div>';
+
+ html+=step===0?briefForm():step===1?optionsPanel():step===2?assetsPanel():launchPanel();
+
+ root.innerHTML=shell(html);
+
+}
+
+function briefForm(){
+
+ if(plan && plan.status!=='planning'){
+
+  const b=plan.brief;
+
+  return '<section class="panel"><p class="eyebrow">EVENT BRIEF</p><h2>'+esc(b.title)+'</h2><p class="muted">'+esc(b.type+' · '+b.program+' · '+b.date+' '+b.time+' · '+b.audience)+'</p><div class="footer"><button class="primary" data-action="step" data-id="1">View channel plan '+icon('arrow')+'</button></div></section>';
+
+ }
+
+ const b=plan?.brief||{type:'Webinar',program:'Online MBA',title:'Online MBA Information Session',date:dateDefault(),time:'17:00',audience:'Working professionals',goal:120,budget:4000};
+
+ const field=(label,key,type='text',extra='')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(b[key])+'" required '+extra+'></label>';
+
+ return '<div class="content-grid"><section class="panel"><div class="panelhead"><div class="symbol">'+icon('file')+'</div><div><p class="eyebrow">STEP 01</p><h2>Event brief</h2></div></div><p class="muted">Set the foundation for your campaign recommendations.</p><form id="brief"><div class="fields"><label>Event type<select name="type">'+['Webinar','Open house','Info session','Workshop'].map(t=>'<option '+(b.type===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+field('Program','program')+'<div class="full">'+field('Event title','title')+'</div>'+field('Date','date','date')+field('Time','time','time')+'<div class="full">'+field('Target audience','audience')+'</div>'+field('Registration goal','goal','number','min="1" max="100000"')+field('Paid budget (USD)','budget','number','min="0" max="10000000" step="0.01"')+'</div><div class="footer"><span class="muted">Next: review channel recommendations</span><button class="primary">Generate options '+icon('arrow')+'</button></div></form></section><aside class="insight"><div class="insight-icon">'+icon('spark')+'</div><p class="eyebrow">PLANNING GUIDE</p><h3>From brief to launch</h3><p>Compare channel estimates, choose a plan, and review each generated asset before a simulated launch.</p><div class="guide"><span>01</span> Define your audience</div><div class="guide"><span>02</span> Allocate paid spend</div><div class="guide"><span>03</span> Approve every asset</div><div class="guide"><span>04</span> Confirm launch</div></aside></div>';
+
+}
+
+function optionsPanel(){
+
+ if(plan.status!=='planning'){
+
+  return '<section class="panel"><p class="eyebrow">APPROVED PLAN</p><h2>Selected channels</h2>'+plan.options.filter(o=>o.selected).map(o=>'<div class="option"><strong>'+esc(channels[o.channel].name)+'</strong><p>'+money(o.budget)+' · '+Math.floor(o.budget/o.cpr)+' estimated registrations</p></div>').join('')+'<div class="footer"><button class="primary" data-action="step" data-id="2">View assets '+icon('arrow')+'</button></div></section>';
+
+ }
+
+ let selected=plan.options.filter(o=>o.selected), total=selected.reduce((s,o)=>s+Math.floor(o.budget/o.cpr),0);
+
+ return '<section class="panel"><div class="panelhead"><div class="symbol">'+icon('spark')+'</div><div><p class="eyebrow">STEP 02</p><h2>Channel recommendations</h2></div></div><p class="muted">Choose channels and adjust budgets for '+esc(plan.brief.title)+'. Google and Meta use published education cost per lead as a registration proxy. Other channels use illustrative assumptions. Results may vary.</p><div id="options">'+plan.options.map(o=>'<div class="option"><label class="pick"><input type="checkbox" data-channel="'+o.channel+'" '+(o.selected?'checked':'')+'><strong>'+esc(channels[o.channel].name)+'</strong></label><p>'+esc(o.reason)+'</p><div class="optionmeta"><span>Audience Â· '+esc(o.audience)+'</span><span>'+money(o.cpr)+' / registration</span></div><p class="basis">'+esc(o.basis||'Illustrative planning assumption')+(o.source?' · <a href="'+esc(o.source)+'" target="_blank" rel="noopener noreferrer">View benchmark</a>':'')+'</p><div class="optionvalues"><label>Budget (USD)<input type="number" min="0" step="0.01" data-budget="'+o.channel+'" value="'+o.budget+'"></label><div><small>Estimated registrations</small><strong id="est-'+o.channel+'">'+Math.floor(o.budget/o.cpr)+'</strong></div></div></div>').join('')+'</div><div class="summary" id="totals">Selected estimate <strong>'+total+' / '+plan.brief.goal+' goal</strong></div><div class="footer"><span class="muted">Budget cap '+money(plan.brief.budget)+'</span><button class="primary" data-action="approve-plan">Approve plan '+icon('arrow')+'</button></div></section>';
+
+}
+
+function assetsPanel(){
+
+ let approved=plan.assets.filter(a=>a.approved).length;
+
+ return '<section class="panel"><div class="panelhead"><div class="symbol">'+icon('file')+'</div><div><p class="eyebrow">STEP 03</p><h2>Asset studio</h2></div></div><p class="muted">Review generated copy and consent before approving each asset.</p><div class="summary">Approval progress <strong>'+approved+' of '+plan.assets.length+'</strong></div><div class="asset-list">'+plan.assets.map(assetCard).join('')+'</div><div class="footer"><span class="muted">All assets must pass checks.</span><button class="primary" data-action="review" '+(approved!==plan.assets.length?'disabled':'')+'>Review launch '+icon('arrow')+'</button></div></section>';
+
+}
+
+function assetCard(a){
+
+ const edit=editing.has(a.id), c=a.content;
+
+ let body='';
+
+ if(edit){
+
+  const input=(key,label,val)=>'<label>'+label+'<textarea name="'+key+'" rows="3">'+esc(val)+'</textarea></label>';
+
+  body='<form class="asset-form" data-id="'+a.id+'">'+(a.kind==='form'?'<label class="pick"><input type="checkbox" name="emailConsent" '+(c.emailConsent?'checked':'')+'> Include email consent</label>'+input('consentText','Consent text',c.consentText):input('headline','Headline',c.headline)+input(a.kind==='ad'?'description':'body','Copy',c.description??c.body))+'<button class="primary">Save changes</button> <button type="button" class="secondary" data-action="edit" data-id="'+a.id+'">Cancel</button></form>';
+
+ }else{
+
+ body=a.kind==='form'
+  ?'<div class="preview"><small>FORM PREVIEW</small><label>Full name<input disabled placeholder="Full name"></label><label>Email<input disabled placeholder="name@example.edu"></label><label class="pick"><input type="checkbox" disabled> '+esc(c.emailConsent?c.consentText:'Email consent missing')+'</label></div>'
+  :'<div class="preview"><small>'+(a.kind==='landing'?'PAGE PREVIEW':'COPY PREVIEW')+'</small><h3>'+esc(c.headline)+'</h3><p>'+esc(c.description??c.body)+'</p>'+(a.kind==='landing'?'<span class="preview-cta">Register for event</span>':'')+'</div>';
+
+ }
+
+ return '<article class="asset"><div class="assethead"><strong>'+esc(a.label)+'</strong><span class="tag '+(a.approved?'ok':'')+'">'+(a.approved?'Approved':'Needs review')+'</span></div>'+body+(a.issues.length?'<div class="issues">'+a.issues.map(esc).join('<br>')+'</div>':'')+(!edit && plan.status==='drafting'?'<div class="actions"><button class="secondary" data-action="edit" data-id="'+a.id+'">Edit</button><button class="secondary" data-action="regen" data-id="'+a.id+'">Regenerate</button><button class="secondary" data-action="asset-approve" data-id="'+a.id+'" '+(a.approved||a.issues.length?'disabled':'')+'>'+icon('check')+' Approve</button></div>':'')+'</article>';
+
+}
+
+function launchPanel(){
+
+ const launched=plan.status==='launched';
+
+ return '<section class="panel"><div class="panelhead"><div class="symbol">'+icon('check')+'</div><div><p class="eyebrow">STEP 04</p><h2>'+(launched?'Launch complete':'Launch review')+'</h2></div></div><p class="muted">'+(launched?'Simulation completed. The following assets went live in the prototype.':'Confirm the approved assets and channels for the simulated launch.')+'</p><div class="summary">'+esc(plan.brief.title)+' <strong>'+money(plan.options.filter(o=>o.selected).reduce((s,o)=>s+o.budget,0))+' planned</strong></div><div class="asset-list">'+plan.assets.map(a=>'<div class="assethead asset"><strong>'+esc(a.label)+'</strong><span class="tag ok">'+(launched?'Live (simulated)':'Approved')+'</span></div>').join('')+'</div>'+(launched?'<div class="footer"><button class="primary" data-action="audit">View audit history</button><button class="secondary" data-action="new">New campaign</button></div>':'<form id="launch"><div class="footer"><label class="pick"><input type="checkbox" name="confirm" required> I confirm this simulated launch</label><button class="primary">Confirm launch '+icon('arrow')+'</button></div></form>')+'</section>';
+
+}
+
+function auditPanel(){return '<section class="panel">'+(plan?.audit.length?plan.audit.map(a=>'<div class="auditrow"><span class="symbol">'+icon('clock')+'</span><div><strong>'+esc(a.action)+'</strong><p>'+esc(a.user)+' Â· '+esc(a.detail||'Campaign activity')+'</p></div><time>'+esc(new Date(a.time).toLocaleString())+'</time></div>').join(''):'<p class="muted">No campaign activity yet.</p>')+'</section>'}
+
+async function update(p){plan=p;await refresh();render()}
+
+function readOptions(){return plan.options.map(o=>({...o,selected:document.querySelector('[data-channel="'+o.channel+'"]').checked,budget:Number(document.querySelector('[data-budget="'+o.channel+'"]').value)}))}
+
+document.addEventListener('change',e=>{
+ if(e.target.matches('#login select[name="role"]')){
+  const pw=document.querySelector('#login input[name="password"]');
+  if(pw && ['connected-demo','advisor-demo'].includes(pw.value))pw.value=e.target.value==='advisor'?'advisor-demo':'connected-demo';
+ }
+});
+document.addEventListener('input',e=>{
+
+ if(e.target.matches('[data-budget],[data-channel]')){
+
+  let opts=readOptions();let sum=0,spend=0;
+
+  opts.forEach(o=>{let n=Math.floor(o.budget/o.cpr);document.querySelector('#est-'+o.channel).textContent=n;if(o.selected){sum+=n;spend+=o.budget}});
+
+  document.querySelector('#totals').innerHTML='Selected estimate <strong>'+sum+' / '+plan.brief.goal+' goal Â· '+money(spend)+'</strong>';
+
+ }
+
+});
+
+document.addEventListener('submit',e=>{
+
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+
+ run(async()=>{
+
+  if(f.id==='login'){await api('/login',d);await enter()}
+
+  else if(f.id==='brief'){let p=await api(plan?'/plans/'+plan.id+'/brief':'/plans',{brief:d});step=1;await update(p);notice('Recommendations generated.')}
+
+  else if(f.matches('.asset-form')){let a=plan.assets.find(x=>x.id===Number(f.dataset.id));let c={...a.content,...d};if(a.kind==='form')c.emailConsent=f.elements.emailConsent.checked;let p=await api('/plans/'+plan.id+'/assets/'+a.id+'/edit',{content:c});editing.delete(a.id);await update(p);notice('Asset saved. Approval reset.')}
+
+  else if(f.id==='launch'){let p=await api('/plans/'+plan.id+'/launch',{confirm:!!d.confirm});step=3;await update(p);notice('Simulated launch complete.')}
+
+ });
+
+});
+
+document.addEventListener('click',e=>{
+
+ const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=Number(b.dataset.id);
+
+ run(async()=>{
+
+  if(action==='logout'){await api('/logout',{});role=null;plan=null;plans=[];step=0;view='planner';render()}
+
+  else if(action==='new')newPlan();
+
+  else if(action==='open')await openPlan(id);
+
+  else if(action==='planner'){view='planner';render()}
+
+  else if(action==='audit'){view='audit';render()}
+
+  else if(action==='step'){
+
+    const max=plan?(plan.status==='planning'?1:plan.status==='drafting'?(plan.assets.every(a=>a.approved)?3:2):3):0;
+
+    if(id<=max){step=id;view='planner';editing.clear();render()}
+
+  }
+
+  else if(action==='approve-plan'){let p=await api('/plans/'+plan.id+'/options',{options:readOptions()});p=await api('/plans/'+p.id+'/approve',{});step=2;await update(p);notice('Plan approved. Review your assets.')}
+
+  else if(action==='edit'){editing.has(id)?editing.delete(id):editing.add(id);render()}
+
+  else if(action==='regen'||action==='asset-approve'){let p=await api('/plans/'+plan.id+'/assets/'+id+'/'+(action==='regen'?'regenerate':'approve'),{});await update(p);notice(action==='regen'?'Asset regenerated.':'Asset approved.')}
+
+  else if(action==='review'){step=3;render()}
+
+ });
+
+});
+
+run(enter);
+
+</script></body>
+</html>

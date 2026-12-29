@@ -1,0 +1,8 @@
+.git
+.env
+*.sqlite*
+__pycache__
+*.pyc
+sources
+tests
+AGENTS.md

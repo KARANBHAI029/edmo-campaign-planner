@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: connected-campaign-planner
+    runtime: python
+    plan: starter
+    buildCommand: "python -m compileall -q app"
+    startCommand: "python -m app.server"
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_PATH
+        value: /var/data/planner.sqlite
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: GENERATOR
+        value: template
+      - key: DEMO_MARKETING_PASSWORD
+        sync: false
+      - key: DEMO_ADVISOR_PASSWORD
+        sync: false
+    disk:
+      name: planner-data
+      mountPath: /var/data
+      sizeGB: 1
