@@ -101,12 +101,18 @@ class Connection(sqlite3.Connection):
             self.close()
 
 def connect(path):
+    if str(path).startswith(("postgres://", "postgresql://")):
+        from .postgres import Connection as PostgresConnection
+        return PostgresConnection(path)
     db = sqlite3.connect(path, timeout=15, factory=Connection)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     return db
 
 def init(path):
+    if str(path).startswith(("postgres://", "postgresql://")):
+        from .postgres import init as init_postgres
+        return init_postgres(path)
     with connect(path) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY, brief TEXT NOT NULL, options TEXT NOT NULL,

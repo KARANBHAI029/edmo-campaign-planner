@@ -53,10 +53,10 @@ Python HTTP server (app/server.py)
 Workflow (app/workflow.py) ---- Generator interface
           |                       | template (default, offline)
           |                       | optional LLM adapter
-SQLite (app/domain.py)
+SQLite locally / PostgreSQL on Render (app/domain.py, app/postgres.py)
 ```
 
-The server owns all state transitions. Marketing sessions can read and mutate plans. Advisor and anonymous sessions receive 403 for planner APIs. The server checks copy and consent on approval and rechecks every asset before launch. Approval and edit operations write audit records in the same database transaction. Writes are serialized with SQLite transactions.
+The server owns all state transitions. Marketing sessions can read and mutate plans. Advisor and anonymous sessions receive 403 for planner APIs. The server checks copy and consent on approval and rechecks every asset before launch. Approval and edit operations write audit records in the same database transaction. Writes are serialized with SQLite transactions or a PostgreSQL advisory lock.
 
 ## HTTP API
 
@@ -116,17 +116,17 @@ The assignment uses fictional example.edu identities. Do not commit password has
 
 ### Render and GitHub Actions
 
-The repository includes a Render Blueprint and GitHub Actions checks. Render's Starter service and persistent disk incur charges. Review [Render pricing](https://render.com/pricing) before provisioning.
+The repository includes a free Render web service and free PostgreSQL database in its Blueprint, plus GitHub Actions checks. Review [Render's free limits](https://render.com/docs/free) before provisioning. No paid resources are required by this Blueprint.
 
 1. Push this repository to GitHub with `main` as the default branch. The CI workflow runs the Python tests and UI smoke test on pushes and pull requests.
-2. Sign in at [Render](https://dashboard.render.com/), connect your GitHub account under Git Deployment Credentials, then select **New → Blueprint** and choose this repository.
-3. Review the paid Starter service and 1 GB disk before applying the Blueprint. The disk is mounted at `/var/data`, where SQLite is stored. Review demo credentials before sharing the URL. For a shared deployment, configure named accounts as described above.
+2. Sign in at [Render](https://dashboard.render.com/), connect your GitHub account under Git Deployment Credentials, then select **New → Blueprint** and choose this repository and `main`.
+3. Review that both the web service and PostgreSQL database say **Free** before applying the Blueprint. Render connects the database through the secret `DATABASE_URL` automatically. Review demo credentials before sharing the URL. For a shared deployment, configure named accounts as described above.
 4. After deployment, open the HTTPS URL and verify sign-in, the full campaign flow and a page reload. The health endpoint is `/health`.
 5. Future pushes to `main` run CI. Render's `autoDeployTrigger: checksPass` deploys after checks pass. Check the GitHub Actions and Render Events pages if a deployment fails.
 
-The persistent disk preserves the database across deploys. Render stops the old instance before starting the new one when a disk is attached, so a brief interruption is expected. Keep schema changes backward-compatible and back up important data. See [Render deploys](https://render.com/docs/deploys), [Blueprint configuration](https://render.com/docs/blueprint-spec) and [persistent disk limitations](https://render.com/docs/disks).
+PostgreSQL preserves campaign data across web service restarts and deploys. Free web services sleep after 15 minutes of inactivity and may take about a minute to wake. Free Render PostgreSQL expires after 30 days and is deleted after a further 14 days unless upgraded. Export data or migrate to a separately hosted database before expiry. The free setup is intended for assignment evaluation. See [Render deploys](https://render.com/docs/deploys), [Blueprint configuration](https://render.com/docs/blueprint-spec) and [free limits](https://render.com/docs/free).
 
-For a free web service, the disk cannot be attached. SQLite data would be lost on restarts or deploys. Use an external persistent database before switching to that setup.
+The free web service cannot attach a disk. Do not use local SQLite there. For another PostgreSQL host, set `DATABASE_URL` in the host's secret settings and install `requirements.txt`. The database is initialized on startup. Existing SQLite data is not automatically migrated.
 
 ### Docker
 
@@ -139,7 +139,7 @@ For another host, run `python -m app.server`, set `PORT` and point `DATABASE_PAT
 
 ## Decisions and limitations
 
-- A dependency-free Python server and vanilla browser UI keep setup and review simple. SQLite provides durable single-instance storage.
+- A small Python server and vanilla browser UI keep setup and review simple. SQLite supports local development and PostgreSQL supports the hosted demo.
 - The demo uses two fixed accounts with separate role passwords for evaluation. The public defaults are `connected-demo` for Marketing and `advisor-demo` for Admissions advisor. The older `DEMO_PASSWORD` variable remains a Marketing-only fallback. For production, use an identity provider, rate limiting, stronger audit protection and a production server.
 - Launch is simulated and never contacts advertising platforms. No real student data is collected.
 - Next steps include identity-provider integration, richer claim review, channel-specific creative formats, calibrated estimates and a durable job queue for external integrations.

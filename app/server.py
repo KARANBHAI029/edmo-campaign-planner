@@ -12,7 +12,7 @@ from .accounts import configured_accounts, verify_password
 from .domain import CHANNELS, connect, init, now, get_plan
 
 STATIC = Path(__file__).parent / "static"
-DB = os.getenv("DATABASE_PATH", "planner.sqlite")
+DB = os.getenv("DATABASE_URL") or os.getenv("DATABASE_PATH", "planner.sqlite")
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "CampaignPlanner/1"
