@@ -1,0 +1,25 @@
+name: Campaign Planner CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run backend and HTTP tests
+        run: python -m unittest discover -s tests -v
+      - name: Build and test the portable preview
+        run: |
+          python build_preview.py
+          node --check app/static/app.js
+          node tests/ui_smoke.cjs

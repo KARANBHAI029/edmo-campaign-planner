@@ -114,12 +114,19 @@ The assignment uses fictional example.edu identities. Do not commit password has
 
 ## Deployment
 
-### Render
+### Render and GitHub Actions
 
-1. Push the app, tests, Dockerfile, render.yaml and README to a new GitHub repository. Exclude local databases, `.env`, and any private reference files.
-2. In Render, create a Blueprint from that repository. The included configuration uses a **paid Starter web service and persistent disk**. Review pricing before provisioning.
-3. Set `DEMO_MARKETING_PASSWORD` and `DEMO_ADVISOR_PASSWORD` in the dashboard to distinct demo passwords. Share the Marketing password privately with the reviewer.
-4. Deploy and open the provided HTTPS URL. Verify the full workflow and reload. The disk at `/var/data` preserves SQLite across restarts.
+The repository includes a Render Blueprint and GitHub Actions checks. Render's Starter service and persistent disk incur charges. Review [Render pricing](https://render.com/pricing) before provisioning.
+
+1. Push this repository to GitHub with `main` as the default branch. The CI workflow runs the Python tests and UI smoke test on pushes and pull requests.
+2. Sign in at [Render](https://dashboard.render.com/), connect your GitHub account under Git Deployment Credentials, then select **New → Blueprint** and choose this repository.
+3. Review the paid Starter service and 1 GB disk before applying the Blueprint. The disk is mounted at `/var/data`, where SQLite is stored. Review demo credentials before sharing the URL. For a shared deployment, configure named accounts as described above.
+4. After deployment, open the HTTPS URL and verify sign-in, the full campaign flow and a page reload. The health endpoint is `/health`.
+5. Future pushes to `main` run CI. Render's `autoDeployTrigger: checksPass` deploys after checks pass. Check the GitHub Actions and Render Events pages if a deployment fails.
+
+The persistent disk preserves the database across deploys. Render stops the old instance before starting the new one when a disk is attached, so a brief interruption is expected. Keep schema changes backward-compatible and back up important data. See [Render deploys](https://render.com/docs/deploys), [Blueprint configuration](https://render.com/docs/blueprint-spec) and [persistent disk limitations](https://render.com/docs/disks).
+
+For a free web service, the disk cannot be attached. SQLite data would be lost on restarts or deploys. Use an external persistent database before switching to that setup.
 
 ### Docker
 

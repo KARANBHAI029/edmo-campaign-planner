@@ -3,6 +3,8 @@ services:
     name: connected-campaign-planner
     runtime: python
     plan: starter
+    branch: main
+    autoDeployTrigger: checksPass
     buildCommand: "python -m compileall -q app"
     startCommand: "python -m app.server"
     healthCheckPath: /health
@@ -13,10 +15,6 @@ services:
         value: "1"
       - key: GENERATOR
         value: template
-      - key: DEMO_MARKETING_PASSWORD
-        sync: false
-      - key: DEMO_ADVISOR_PASSWORD
-        sync: false
     disk:
       name: planner-data
       mountPath: /var/data
